@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Migración desde y hacia Ecuador – Proyecto Personal</title>
+  <meta name="description" content="Página informativa y personal sobre la migración: introducción, contexto, entrevistas, datos y recursos de ayuda." />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb;
+      --brand:#22c55e; --brand-2:#3b82f6; --card:#0b1220; --border:#1f2937;
+      --accent:#f59e0b; --danger:#ef4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;background:linear-gradient(180deg,#0a0f1d 0%,#0f172a 60%,#0a0f1d 100%);color:var(--text);}
+    a{color:var(--brand-2);text-decoration:none} a:hover{text-decoration:underline}
+    header{position:sticky;top:0;backdrop-filter:blur(10px);background:rgba(15,23,42,.8);border-bottom:1px solid var(--border);z-index:50}
+    .wrap{max-width:1100px;margin:auto;padding:0 16px}
+    .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:700;}
+    .brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 0 18px var(--brand)}
+    nav ul{display:flex;gap:16px;list-style:none;padding:0;margin:0}
+    nav a{padding:8px 10px;border-radius:10px} nav a:hover{background:rgba(255,255,255,.06)}
+    .hero{padding:64px 0 32px;border-bottom:1px solid var(--border)}
+    .hero h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 12px}
+    .hero p{color:var(--muted);max-width:70ch;margin:0}
+    section{padding:40px 0;border-bottom:1px solid var(--border)}
+    h2{font-size:clamp(22px,3vw,32px);margin:0 0 12px}
+    h3{font-size:20px;margin:20px 0 8px}
+    .grid{display:grid;gap:16px}
+    @media(min-width:800px){.grid.cols-2{grid-template-columns:1fr 1fr}.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+    .card{background:linear-gradient(180deg,#0b1220 0%,#0e1628 100%);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 5px 20px rgba(0,0,0,.25)}
+    .kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+    .lead{font-size:18px;color:#fafafa}
+    .muted{color:var(--muted)}
+    .stat{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;background:radial-gradient(1200px 200px at -10% -20%,rgba(59,130,246,.18),transparent 40%), linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid var(--border)}
+    .stat .num{font-size:28px;font-weight:800}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:12px}
+    .interview{display:flex;flex-direction:column;gap:8px}
+    .interview .q{font-weight:700}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;background:#0a1220;border:1px solid var(--border);color:var(--muted)}
+    .help-list li{margin:8px 0}
+    .notice{border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;background:rgba(245,158,11,.08)}
+    .success{border-left-color:var(--brand);background:rgba(16,185,129,.08)}
+    .danger{border-left-color:var(--danger);background:rgba(239,68,68,.08)}
+    .footer{padding:30px 0;color:var(--muted)}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));color:var(--text)}
+    .btn:hover{filter:brightness(1.1)}
+    .comment{display:grid;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);padding:12px;border-radius:12px}
+    input, textarea, select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text)}
+    label{font-size:12px;color:var(--muted)}
+    .small{font-size:12px;color:var(--muted)}
+    .two-col{columns:1}
+    @media(min-width:900px){.two-col{columns:2;column-gap:28px}}
+    .cite{font-size:12px;color:var(--muted)}
+    /* --- gráfico compacto --- */
+    .chart-wrap{max-width:300px;margin:8px auto 0}
+    canvas{background:#0b1220;border-radius:16px;padding:6px;width:100%;height:200px !important;}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand"><span class="dot"></span><span>Migración – Proyecto Personal</span></div>
+    <nav aria-label="Navegación principal">
+      <ul>
+        <li><a href="#intro">Introducción</a></li>
+        <li><a href="#experiencia">Experiencia</a></li>
+        <li><a href="#entrevistas">Entrevistas</a></li>
+        <li><a href="#contexto">Contexto y Datos</a></li>
+        <li><a href="#ayuda">Ayuda</a></li>
+        <li><a href="#comentarios">Comentarios</a></li>
+        <li><a href="#fuentes">Fuentes</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- INTRODUCCIÓN -->
+  <section id="intro" class="hero">
+    <p class="kicker">Introducción</p>
+    <h1>Historias y datos para comprender la migración ecuatoriana</h1>
+    <p class="lead">La migración es moverse buscando oportunidades y seguridad. A veces es por trabajo, por estudio, por familia o por protección. Aquí reúno mi experiencia, entrevistas y datos para entender mejor este camino.</p>
+    <p>Se incluyen cifras oficiales, un gráfico compacto y reflexiones personales para un entendimiento completo del fenómeno.</p>
+  </section>
+
+  <!-- EXPERIENCIA PERSONAL -->
+  <section id="experiencia" aria-labelledby="exp-title">
+    <h2 id="exp-title">Experiencia personal</h2>
+    <div class="two-col">
+      <p>Desde que tengo memoria recuerdo esas tardes con mis abuelos donde me contaban cómo iban mis primos que tuvieron que irse en busca de un mejor futuro. Escuchaba asombrado de todas las anécdotas e historias que habían vivido imaginando cómo sería en verdad dicho lugar, pero lo que ellos siempre me recordaban es que había sido <strong>difícil</strong> el camino; no obstante, valía la pena tanto sacrificio.</p>
+      <p>Todos los domingos íbamos a la iglesia a rezar y pedir con el propósito de que ellos estén a salvo y que todo les resulte como planean. El Padre Marcelo era un amigo íntimo de mi abuelo y en momentos difíciles siempre venía a la casa para poder orar juntos.</p>
+      <p>Estas experiencias me enseñaron que la migración no es solo un proceso geográfico, sino también emocional y familiar, lleno de sacrificios y aprendizajes.</p>
+    </div>
+  </section>
+
+  <!-- ENTREVISTAS -->
+  <section id="entrevistas" aria-labelledby="int-title">
+    <h2 id="int-title">Entrevistas: historias reales</h2>
+    <p class="muted">Resumen de vidas, dificultades, motivaciones y aprendizajes. Si deseas mantener el anonimato, usa iniciales.</p>
+    <div class="toolbar">
+      <button class="btn" onclick="mostrarEntrevistas()">Mostrar</button>
+    </div>
+    <div id="lista-entrevistas" class="grid cols-2"></div>
+
+    <!-- Recuadro para videos -->
+    <div class="card" style="margin-top:16px">
+      <h3>Videos de entrevistas</h3>
+      <p class="muted">Aqui puedes encontrar ejemplos</p>
+      <ul id="video-links" class="help-list">
+        <li>
+          <strong>Canal principal:</strong>
+          <a href="https://www.youtube.com/@MigracionyRealidad" target="_blank" rel="noopener">
+            Migración y Realidad (YouTube)
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <template id="tpl-entrevista">
+      <article class="card interview">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <h3 class="nombre"></h3>
+          <span class="tag rol"></span>
+        </div>
+        <p class="resumen"></p>
+        <p><span class="q">Dificultades/Motivación:</span> <span class="dificultades"></span></p>
+        <div>
+          <p class="q">Preguntas clave</p>
+          <ul>
+            <li><strong>¿Volverías a hacer lo mismo?</strong> <span class="p1"></span></li>
+            <li><strong>¿Organizaciones que conozcas que ayuden a migrantes?</strong> <span class="p2"></span></li>
+          </ul>
+        </div>
+      </article>
+    </template>
+  </section>
+
+  <!-- CONTEXTO Y DATOS -->
+  <section id="contexto" aria-labelledby="ctx-title">
+    <h2 id="ctx-title">Contexto y datos oficiales</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Definición y contexto</h3>
+        <p>La migración es el desplazamiento geográfico de individuos o grupos por causas económicas, sociales o políticas. En Ecuador, la migración ha sido un fenómeno constante que refleja desigualdades, búsqueda de oportunidades y conexiones familiares internacionales.</p>
+      </div>
+      <div class="card">
+        <h3>De donde proviene los datos</h3>
+        <p class="muted">Las cifras provienen de fuentes oficiales y se presentan de manera clara para facilitar comprensión y comparación.</p>
+      </div>
+    </div>
+
+    <h3>Datos clave de migración ecuatoriana</h3>
+    <div class="grid cols-3">
+      <div class="stat"><div class="num">2020–2024</div><div>Más de 374.000 detenciones de ecuatorianos en la frontera de EE. UU.</div><div class="cite">Fuente: FLACSO 2025</div></div>
+      <div class="stat"><div class="num">103.185</div><div>Ecuatorianos cruzaron la selva del Darién (2022–2024).</div><div class="cite">Fuente: FLACSO 2025</div></div>
+      <div class="stat"><div class="num">US$ 6.552 M</div><div>Remesas enviadas a Ecuador en 2024.</div><div class="cite">Fuente: FLACSO 2025</div></div>
+    </div>
+
+    <div class="card chart-wrap" style="margin-top:16px">
+      <h3>Gráfico </h3>
+      <canvas id="chart" aria-label="Gráfico de migración de Ecuador a otros países" role="img"></canvas>
+    </div>
+  </section>
+
+  <!-- AYUDA Y RECURSOS -->
+  <section id="ayuda" aria-labelledby="help-title">
+    <h2 id="help-title">Ayuda y recursos</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Organizaciones de apoyo</h3>
+        <ul class="help-list">
+          <li><strong>ACNUR Ecuador</strong> – <a href="https://www.acnur.org/ec/" target="_blank">Visitar sitio</a></li>
+          <li><strong>HIAS Ecuador</strong> – <a href="https://www.hias.org/es" target="_blank">Visitar sitio</a></li>
+          <li><strong>OIM Ecuador</strong> – <a href="https://www.iom.int/es" target="_blank">Visitar sitio</a></li>
+          <li><strong>Cruz Roja Ecuatoriana</strong> – <a href="https://www.cruzroja.org.ec/" target="_blank">Visitar sitio</a></li>
+          <li><strong>Cáritas Ecuador</strong> – <a href="https://www.caritas.org.ec/" target="_blank">Visitar sitio</a></li>
+          <li><strong>UNICEF Ecuador</strong> – <a href="https://www.unicef.org/ecuador/" target="_blank">Visitar sitio</a></li>
+          <li><strong>United We Dream</strong> – <a href="https://unitedwedream.org/" target="_blank">Visitar sitio</a></li>
+          <li><strong>American Red Cross</strong> – <a href="https://www.redcross.org/" target="_blank">Visitar sitio</a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Consejos y contactos</h3>
+        <ul>
+          <li>Guarda copias (físicas y digitales) de tus documentos.</li>
+          <li>Infórmate de requisitos legales y evita rutas peligrosas.</li>
+          <li>Contacta organizaciones de apoyo antes de viajar.</li>
+          <li>Mantén comunicación frecuente con tu familia.</li>
+          <li>Aprende frases básicas del idioma local.</li>
+          <li>Prepara un presupuesto y un fondo de emergencia.</li>
+          <li>Verifica ofertas de empleo para evitar estafas.</li>
+        </ul>
+        <p class="notice success"><em>No estás solo/a. Pedir ayuda es un acto de valentía.</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMENTARIOS -->
+  <section id="comentarios" aria-labelledby="c-title">
+    <h2 id="c-title">Comentarios y testimonios</h2>
+    <div class="grid cols-2">
+      <form id="form-coment" class="card comment" onsubmit="guardarComentario(event)">
+        <label for="nombre">Tu nombre (opcional)</label>
+        <input id="nombre" name="nombre" placeholder="Escribe tu nombre" />
+        <label for="relato">Comentario o historia</label>
+        <textarea id="relato" name="relato" rows="5" placeholder="Escribe aquí…" required></textarea>
+        <label for="pais">País</label>
+        <input id="pais" name="pais" placeholder="Ecuador, EE. UU., España…" />
+        <div class="toolbar">
+          <button class="btn" type="submit">Publicar</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h3>Publicaciones</h3>
+        <div id="lista-comentarios" class="grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUENTES -->
+  <section id="fuentes" aria-labelledby="f-title">
+    <h2 id="f-title">Fuentes y créditos</h2>
+    <div class="grid cols-2">
+      <div class="card source">
+        <h3>Estadísticas oficiales</h3>
+        <ul>
+          <li><a href="https://www.flacso.org/" target="_blank">FLACSO 2025 – Cifras de migración y remesas</a></li>
+          <li><a href="https://www.bce.fin.ec/" target="_blank">Banco Central del Ecuador – Remesas 2024</a></li>
+          <li><a href="https://www.acnur.org/ec/" target="_blank">ACNUR Ecuador – Informes de movilidad humana</a></li>
+          <li><a href="https://www.inec.gob.ec/" target="_blank">INEC – Estadísticas de población y migración</a></li>
+          <li><a href="https://www.iom.int/es" target="_blank">OIM – Datos de migración internacional</a></li>
+        </ul>
+      </div>
+      <div class="card source">
+        <h3>Referencias adicionales</h3>
+        <ul>
+          <li><a href="https://unitedwedream.org/" target="_blank">United We Dream – Historias de migrantes</a></li>
+          <li><a href="https://www.redcross.org/" target="_blank">American Red Cross – Recursos y ayuda</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // --- Comentarios con ejemplos ---
+  const comentariosEjemplo = [
+    {nombre:'María', relato:'Mi hermano se fue a España por estudios y le ha ido muy bien.', pais:'España'},
+    {nombre:'José', relato:'Migré a EE.UU. buscando trabajo y ahora puedo enviar remesas a mi familia.', pais:'EE. UU.'},
+    {nombre:'Ana', relato:'Mi familia y yo tuvimos que salir del país por seguridad, fue difícil pero aprendimos mucho.', pais:'Ecuador'}
+  ];
+
+  const listaComentarios = document.getElementById('lista-comentarios');
+  comentariosEjemplo.forEach(c=>{
+    const div = document.createElement('div');
+    div.className='comment';
+    div.innerHTML = `<strong>${c.nombre}</strong> (${c.pais}):<br>${c.relato}`;
+    listaComentarios.appendChild(div);
+  });
+
+  function guardarComentario(event) {
+    event.preventDefault();
+    const nombre = document.getElementById('nombre').value || 'Anónimo';
+    const relato = document.getElementById('relato').value;
+    const pais = document.getElementById('pais').value || 'Desconocido';
+    const div = document.createElement('div');
+    div.className = 'comment';
+    div.innerHTML = `<strong>${nombre}</strong> (${pais}):<br>${relato}`;
+    listaComentarios.prepend(div);
+    document.getElementById('form-coment').reset();
+  }
+
+  // --- Gráfico ultra compacto ---
+  const labels = ['2020','2021','2022','2023','2024'];
+  const values = [72000, 89000, 95185, 110000, 120000];
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{
+        label:'Migrantes',
+        data:values,
+        backgroundColor:['#3b82f6','#22c55e','#f59e0b','#ef4444','#a78bfa'],
+        borderRadius:4,
+        categoryPercentage:0.5,
+        barPercentage:0.6
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{enabled:true}},
+      scales:{
+        y:{display:false, beginAtZero:true},
+        x:{ticks:{color:'#e5e7eb'}, grid:{display:false}}
+      }
+    }
+  });
+</script>
+</body>
+</html>
